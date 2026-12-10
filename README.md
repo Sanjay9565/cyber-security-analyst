@@ -44,3 +44,5 @@ malicious_tracker/
    python app.py
    ```
 4. Open `http://localhost:5000` in your browser.
+python -m venv .venv
+   .venv\Scripts\activate

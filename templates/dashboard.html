@@ -1,0 +1,175 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <h1>Security Dashboard</h1>
+        <div class="engine-status" id="engineStatus">
+            ● Engine Running
+        </div>
+    </div>
+
+    <!-- OVERVIEW CARDS -->
+    <div class="overview-grid">
+
+        <div class="card">
+            <h3>Packets Processed</h3>
+            <h2 id="packetCount">0</h2>
+        </div>
+
+        <div class="card threat-card">
+            <h3>Threats Blocked</h3>
+            <h2 id="threatCount">0</h2>
+        </div>
+
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+        <!-- LIVE GRAPH -->
+        <div class="card large-card">
+            <h3>Live Malicious Activity</h3>
+            <canvas id="liveChart"></canvas>
+        </div>
+
+        <!-- RECENT ALERTS -->
+        <div class="card">
+            <h3>Recent Alerts</h3>
+            <div id="alertList" class="scroll-box"></div>
+        </div>
+
+        <!-- RECENT IPs -->
+        <div class="card">
+            <h3>Incoming IP Activity</h3>
+            <div id="recentIps" class="scroll-box"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Dashboard Script -->
+<script>
+
+let packetEl = document.getElementById("packetCount");
+let threatEl = document.getElementById("threatCount");
+let alertBox = document.getElementById("alertList");
+let ipBox = document.getElementById("recentIps");
+let engineStatus = document.getElementById("engineStatus");
+
+let pulseChart;
+
+// ========================
+// Initialize Chart
+// ========================
+
+function initChart() {
+    const ctx = document.getElementById('liveChart').getContext('2d');
+
+    pulseChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Malicious Activity',
+                data: [],
+                borderColor: '#ff4d4d',
+                backgroundColor: 'rgba(255, 77, 77, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            animation: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// ========================
+// Update Dashboard
+// ========================
+
+function updateDashboard(data) {
+
+    // Counters
+    packetEl.innerText = data.packets_processed;
+    threatEl.innerText = data.blocked_ips;
+
+    // Engine status
+    if (data.engine_running) {
+        engineStatus.innerText = "● Engine Running";
+        engineStatus.style.color = "#00ff88";
+    } else {
+        engineStatus.innerText = "● Engine Stopped";
+        engineStatus.style.color = "#ff4d4d";
+    }
+
+    // Alerts
+    alertBox.innerHTML = "";
+    data.alerts.slice(-5).reverse().forEach(a => {
+        alertBox.innerHTML += `
+            <div class="alert-item">
+                ${a.time} → ${a.ip} (${a.type})
+            </div>
+        `;
+    });
+
+    // Incoming IPs
+    ipBox.innerHTML = "";
+    data.recent_ips.slice(-10).reverse().forEach(i => {
+        ipBox.innerHTML += `
+            <div class="ip-item">
+                ${i.time} → ${i.ip}
+            </div>
+        `;
+    });
+
+    // Update Graph
+    pulseChart.data.labels.push(new Date().toLocaleTimeString());
+    pulseChart.data.datasets[0].data.push(data.malicious_count);
+
+    if (pulseChart.data.labels.length > 20) {
+        pulseChart.data.labels.shift();
+        pulseChart.data.datasets[0].data.shift();
+    }
+
+    pulseChart.update();
+}
+
+// ========================
+// Fetch State
+// ========================
+
+function fetchState() {
+    fetch('/api/state')
+        .then(res => res.json())
+        .then(data => {
+            updateDashboard(data);
+        })
+        .catch(err => console.error("API Error:", err));
+}
+
+// ========================
+// On Load
+// ========================
+
+window.onload = function () {
+    initChart();
+    setInterval(fetchState, 1000);
+};
+
+</script>
+
+{% endblock %}

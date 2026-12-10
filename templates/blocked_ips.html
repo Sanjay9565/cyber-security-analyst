@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}Blocked IP Management{% endblock %}
+
+{% block content %}
+
+<div class="card full-width">
+
+    <h3>🚫 Blocked IP Addresses</h3>
+
+    <div class="table-container">
+        <table class="ip-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Threat Type</th>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="blocked-ips-table">
+                <!-- Filled via JS -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Malicious Traffic Monitor</title>
+
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>🛡 Malicious Tracker</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="/" class="nav-item">Dashboard</a>
+                <a href="/blocked_ips" class="nav-item">Blocked IPs</a>
+                <a href="/logs" class="nav-item">Threat Logs</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h1>{% block title %}{% endblock %}</h1>
+                </div>
+
+                <div class="topbar-status">
+                    <span class="status-indicator online">● Engine Running</span>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <section class="content-area">
+                {% block content %}{% endblock %}
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Global JS -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask
+scapy
+joblib
+pandas
+numpy
+psutil
+scikit-learn
